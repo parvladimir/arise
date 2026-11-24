@@ -355,6 +355,6 @@ export const deUi: Record<string, string> = {
   "card.l.noGuarantee": "keine Ergebnisse versprechen",
   "card.f.post": "ein Social-Media-Post",
   "card.f.sign": "ein Türschild, ein paar Worte",
-  "card.d.camp.oct": "aktuelle Preisliste: Pumpkin Spice Latte 190 ₵, Kuchen 150 ₵, −15% bis 12:00, bis 30. November",
+  "card.d.camp.oct": "aktuelle Preisliste: Kürbis-Latte 190 ₵, Kuchen 150 ₵, −15% bis 12:00, bis 30. November",
   "card.d.camp.old": "Preisliste vom letzten Jahr aus dem Ordner: Latte 160 ₵, Kuchen 120 ₵",
 };
