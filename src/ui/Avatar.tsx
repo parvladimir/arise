@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { AvatarId, Pronoun } from "@/core/types";
+import { useL } from "./locale";
 
 type HairStyle = "short" | "long" | "curly" | "bun" | "buzz" | "bob" | "quiff" | "ponytail" | "afro";
 type Look = {
@@ -39,10 +40,11 @@ export function avatarsFor(pronoun: Pronoun): AvatarId[] {
 }
 
 export function Avatar({ id, size = 48, label }: { id: AvatarId; size?: number; label?: string }) {
+  const L = useL();
   const l = LOOKS[id] ?? LOOKS.a1;
   const clip = `av-${useId().replace(/:/g, "")}`;
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label ?? "Аватар"}>
+    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label ?? L("Аватар", "Avatar")}>
       <defs>
         <clipPath id={clip}>
           <circle cx="32" cy="32" r="32" />

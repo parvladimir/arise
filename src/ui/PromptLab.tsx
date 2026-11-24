@@ -8,7 +8,8 @@ import { countEdits } from "@/core/engine";
 import { PromptPreview, Takeaway } from "./Learn";
 import { FreeformInput } from "./Freeform";
 import { analyzeFreeform } from "@/core/freeform";
-import { ruMatch } from "@/content/locales/ru.match";
+import { matchPatterns } from "@/content/i18n";
+import { useLocale } from "./locale";
 import type { GameApi } from "./useGame";
 import { RewardSlot } from "./Toasts";
 import { ResultStars, RushNote } from "./Apps";
@@ -28,7 +29,7 @@ function tokenize(text: string): string[] {
 }
 
 const SLOT_HINT: Partial<Record<SlotId, string>> = {
-  examples: "Откроется после покупки «Шпаргалки промптов» в магазине",
+  examples: "ui.lab.examplesLocked",
 };
 
 export function PromptLab({
@@ -50,6 +51,7 @@ export function PromptLab({
   const [shown, setShown] = useState<Shown | null>(null);
   const [picked, setSelection] = useState<Partial<Record<SlotId, string>>>({});
   const [mode, setMode] = useState<"cards" | "free">("cards");
+  const locale = useLocale();
   const [freeText, setFreeText] = useState("");
   // «ТАКТ Плюс»: предварительная оценка запроса без траты попытки.
   const [pre, setPre] = useState<{ key: string; result: PromptResult } | null>(null);
@@ -126,7 +128,7 @@ export function PromptLab({
   const slots = stage.slots;
   // В режиме «своими словами» выбор карточек выводится из текста — дальше всё как обычно.
   const selection =
-    mode === "free" ? analyzeFreeform(freeText, stage, (id) => content.cards.find((c) => c.id === id)?.slot, ruMatch, state.slots) : picked;
+    mode === "free" ? analyzeFreeform(freeText, stage, (id) => content.cards.find((c) => c.id === id)?.slot, matchPatterns(locale), state.slots) : picked;
   const missing = stage.required.filter((s) => !selection[s]);
   const done = phase === "done";
   const resultForThisStage = shown && shown.questId === viewQuest.id && shown.stage === stageIndex ? shown : null;
@@ -277,10 +279,10 @@ export function PromptLab({
                 <div key={slot}>
                   <div className="mb-1.5 flex items-center gap-2 text-xs">
                     <span className="font-mono uppercase tracking-wider text-ai">{t(`slot.${slot}`)}</span>
-                    {stage.required.includes(slot) && <span className="text-muted">обязательно</span>}
+                    {stage.required.includes(slot) && <span className="text-muted">{t("ui.lab.required")}</span>}
                   </div>
                   {!unlocked ? (
-                    <div className="rounded-lg border border-dashed border-line px-3 py-2 text-sm text-muted">🔒 {SLOT_HINT[slot] ?? t("ui.laptop.locked")}</div>
+                    <div className="rounded-lg border border-dashed border-line px-3 py-2 text-sm text-muted">🔒 {SLOT_HINT[slot] ? t(SLOT_HINT[slot]!) : t("ui.laptop.locked")}</div>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {cards.map((c) => {
@@ -338,7 +340,7 @@ export function PromptLab({
                     ))}
                   </span>
                   {share > 0 && <span className={`shrink-0 font-mono text-xs ${mark === "ok" ? "text-ok" : "text-muted"}`} title={t("ui.neira.critWeight")}>+{share}%</span>}
-                  <span className="sr-only">{mark === "ok" ? "выполнено" : mark === "bad" ? "не выполнено" : ""}</span>
+                  <span className="sr-only">{mark === "ok" ? t("ui.lab.done") : mark === "bad" ? t("ui.lab.notDone") : ""}</span>
                 </li>
               );
             })}

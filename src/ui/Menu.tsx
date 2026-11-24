@@ -5,9 +5,18 @@ import type { GameApi } from "./useGame";
 import { AuthForm, type AuthSubmit } from "./Auth";
 import { Mascot, MascotHead, TaktLogo } from "./Mascot";
 import { TG_URL } from "./useTaktNews";
+import { LangSwitch, useL, useLocale } from "./locale";
+
+const WA_URL = "https://whatsapp.com/channel/0029VbEd03h7oQhjTIt2r81E";
 import { content } from "@/content";
 
 // Маленькое демо на главном экране: запрос → «думает» → ответ печатается. Тексты — из первых заказов игры.
+const DEMO_DE = [
+  { prompt: "schreib dem Vermieter wegen des Wasserhahns, freundlich", answer: "Guten Abend, Herr Krüger! Der Wasserhahn in der Küche tropft seit einer Woche. Könnten Sie bis Freitag jemanden schicken? Danke!" },
+  { prompt: "SMS zu Winterreifen, bis 160 Zeichen", answer: "„Radwerk“: Zeit für Winterreifen! Termin unter 555-12-34, Rabatt bis 30.11." },
+  { prompt: "du bist ein geduldiger Enkel. Erklär Mama, was eine Cloud ist", answer: "Mama, stell dir ein Schließfach am Bahnhof vor. Die Cloud ist genauso – nur für deine Fotos." },
+];
+
 const DEMO = [
   { prompt: "напиши хозяину про кран, тёплым тоном", answer: "Виктор Петрович, добрый вечер! Кран на кухне течёт уже неделю. Сможете прислать мастера до пятницы? Спасибо!" },
   { prompt: "SMS про зимнюю резину, до 160 знаков", answer: "«Колесо»: пора на зимнюю резину! Запись 555-12-34, скидка до 30.11." },
@@ -41,10 +50,12 @@ function useMenuMotion() {
 }
 
 function DemoChat({ motion }: { motion: boolean }) {
+  const L = useL();
+  const DEMO_L = useLocale() === "de" ? DEMO_DE : DEMO;
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<"typing" | "thinking" | "answer">(motion ? "typing" : "answer");
   const [n, setN] = useState(motion ? 0 : Number.MAX_SAFE_INTEGER);
-  const demo = DEMO[i % DEMO.length]!;
+  const demo = DEMO_L[i % DEMO_L.length]!;
   const words = demo.answer.split(" ");
 
   useEffect(() => {
@@ -71,7 +82,7 @@ function DemoChat({ motion }: { motion: boolean }) {
     <div className="menu-chat relative w-full overflow-hidden rounded-2xl border border-ai/30 bg-surface/80 p-4 text-left shadow-2xl shadow-ai/20 backdrop-blur-md">
       <div className="flex items-center gap-2 border-b border-line pb-3">
         <MascotHead mood={phase === "thinking" ? "think" : phase === "answer" && n >= words.length ? "happy" : "idle"} className="h-8 w-8" />
-        <span className="text-sm font-semibold">ТАКТ AI</span>
+        <span className="text-sm font-semibold">{L("ТАКТ AI", "TAKT AI")}</span>
         <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-ok">
           <span className="menu-live h-1.5 w-1.5 rounded-full bg-ok" aria-hidden /> online
         </span>
@@ -84,7 +95,7 @@ function DemoChat({ motion }: { motion: boolean }) {
       <div className="mt-3 min-h-[76px]">
         {phase === "thinking" ? (
           <p className="flex items-center gap-2 text-sm text-muted">
-            думает<span className="neira-dots" aria-hidden><i>.</i><i>.</i><i>.</i></span>
+            {L("думает", "denkt nach")}<span className="neira-dots" aria-hidden><i>.</i><i>.</i><i>.</i></span>
           </p>
         ) : phase === "answer" ? (
           <p className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-bg/70 px-3 py-2 font-mono text-[13px] leading-relaxed text-ink">
@@ -94,7 +105,7 @@ function DemoChat({ motion }: { motion: boolean }) {
         ) : null}
       </div>
       <div className="mt-2 flex gap-1" aria-hidden>
-        {DEMO.map((_, k) => <span key={k} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${k === i % DEMO.length ? "bg-ai" : "bg-line"}`} />)}
+        {DEMO_L.map((_, k) => <span key={k} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${k === i % DEMO_L.length ? "bg-ai" : "bg-line"}`} />)}
       </div>
     </div>
   );
@@ -102,6 +113,17 @@ function DemoChat({ motion }: { motion: boolean }) {
 
 export function Menu({ game, auth, logout }: { game: GameApi; auth?: AuthSubmit; logout?: () => void }) {
   const { t, hasSave } = game;
+  const L = useL();
+  const de = useLocale() === "de";
+  const channelUrl = de ? WA_URL : TG_URL;   // немецкий канал — в WhatsApp
+  const features = de
+    ? [
+        { icon: "✦", label: "Prompts", tone: "#a78bfa" },
+        { icon: "◆", label: "KI-Grundlagen", tone: "#8b3dff" },
+        { icon: "●", label: `${content.lessons.length} Lektionen`, tone: "#2dd4bf" },
+        { icon: "▲", label: "Story & Karriere", tone: "#f5b544" },
+      ]
+    : FEATURES;
   const [confirm, setConfirm] = useState(false);
   const motion = useMenuMotion();
 
@@ -137,10 +159,11 @@ export function Menu({ game, auth, logout }: { game: GameApi; auth?: AuthSubmit;
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="anim-rise min-w-0 text-center lg:text-left">
-          <a href={TG_URL} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3" aria-label="ТАКТ AI">
+          <LangSwitch className="mb-4" />
+          <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3" aria-label={L("ТАКТ AI", "TAKT AI")}>
             <TaktLogo className="h-16 drop-shadow-[0_0_24px_rgba(139,61,255,0.55)] transition group-hover:scale-105 sm:h-20" />
             <span className="text-left">
-              <span className="takt-text block text-2xl font-black leading-none tracking-wide sm:text-3xl">ТАКТ AI</span>
+              <span className="takt-text block text-2xl font-black leading-none tracking-wide sm:text-3xl">{L("ТАКТ AI", "TAKT AI")}</span>
               <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.3em] text-muted">{t("ui.menu.presents2")}</span>
             </span>
           </a>
@@ -150,7 +173,7 @@ export function Menu({ game, auth, logout }: { game: GameApi; auth?: AuthSubmit;
           </h1>
           <p className="mx-auto mt-5 max-w-md text-lg text-muted lg:mx-0">{t("ui.subtitle")}</p>
           <ul className="mt-5 flex flex-wrap justify-center gap-2 lg:justify-start">
-            {FEATURES.map((f, k) => (
+            {features.map((f, k) => (
               <li key={f.label} className="anim-rise rounded-full border border-line bg-surface/60 px-3 py-1 text-sm backdrop-blur" style={{ animationDelay: `${200 + k * 90}ms` }}>
                 <span style={{ color: f.tone }} aria-hidden>{f.icon}</span> {f.label}
               </li>
@@ -189,8 +212,8 @@ export function Menu({ game, auth, logout }: { game: GameApi; auth?: AuthSubmit;
             )}
           </div>
           )}
-          <a href={TG_URL} target="_blank" rel="noopener noreferrer" className="mx-auto mt-5 flex w-full max-w-sm items-center gap-3 rounded-xl border border-white/10 bg-surface/60 p-3 text-left backdrop-blur transition hover:border-ai/60 lg:mx-0">
-            <span className="takt-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-white" aria-hidden>✈</span>
+          <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="mx-auto mt-5 flex w-full max-w-sm items-center gap-3 rounded-xl border border-white/10 bg-surface/60 p-3 text-left backdrop-blur transition hover:border-ai/60 lg:mx-0">
+            <span className="takt-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-white" aria-hidden>{de ? "💬" : "✈"}</span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold">{t("ui.menu.tg")}</span>
               <span className="block text-xs text-muted">{t("ui.menu.tgSub")}</span>

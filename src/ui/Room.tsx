@@ -101,7 +101,7 @@ export function Room({ state, highlight, open, t, compact = false, hints = {} }:
     { key: "ai", show: true, bg: "#f5b544", fg: "#3b2f25", text: t("room.goal1") + " " + t("room.goal2") },
     { key: "cafe", show: cafeDone, bg: "#f7efe3", fg: "#7a3e2b", text: t("room.cafe") },
     { key: "cheat", show: has("cheatsheet"), bg: "#8b3dff", fg: "#fff", text: t("room.cheatsheet") },
-    { key: "plus", show: state.flags.includes("selfCheck"), bg: "#00d4ff", fg: "#062033", text: "ТАКТ Плюс" },
+    { key: "plus", show: state.flags.includes("selfCheck"), bg: "#00d4ff", fg: "#062033", text: t("room.plus") },
     { key: "laptop", show: state.quests.q15b?.status === "done", bg: "#34d399", fg: "#05261b", text: t("room.laptop") },
   ].filter((x) => x.show).slice(-3);
 
@@ -282,7 +282,7 @@ export function Room({ state, highlight, open, t, compact = false, hints = {} }:
               <text x={651 + i * 16} y="275" textAnchor="middle" fontSize="7">{["👩‍💻", "🐝", "🚀"][i]}</text>
             </g>
           ))}
-          <text x="734" y="285" textAnchor="end" fontSize="8" fontWeight="800" fill="#34d399" fontFamily="var(--font-mono)" className="fx-breathe">+{teamRate} ₵/ч</text>
+          <text x="734" y="285" textAnchor="end" fontSize="8" fontWeight="800" fill="#34d399" fontFamily="var(--font-mono)" className="fx-breathe">+{teamRate} {t("room.perHour")}</text>
         </g>
       )}
 
@@ -311,7 +311,7 @@ export function Room({ state, highlight, open, t, compact = false, hints = {} }:
       <g aria-hidden className="fx-neon">
         <ellipse cx="290" cy="94" rx="60" ry="26" fill="#8b3dff" opacity="0.18" filter="url(#blur6)" />
         <image href="/brand/emblem.webp" x="232" y="72" width="54" height="40" />
-        <text x="290" y="99" fontSize="15" fontWeight="900" fill="url(#taktText)" letterSpacing="1">ТАКТ AI</text>
+        <text x="290" y="99" fontSize="15" fontWeight="900" fill="url(#taktText)" letterSpacing="1">{t("room.brand")}</text>
         {has("agency") && <text x="291" y="118" fontSize="7.5" fontWeight="800" fill="#2dd4bf" letterSpacing="3.5">{t("room.agency")}</text>}
       </g>
 
@@ -447,7 +447,7 @@ export function Room({ state, highlight, open, t, compact = false, hints = {} }:
             </g>
             <circle cx="431" cy="262" r="17" fill="#8b3dff" opacity="0.35" filter="url(#blur6)" className="fx-pulse" />
             <image href="/brand/emblem.webp" x="412" y="246" width="38" height="28" />
-            {!hints.laptop && <text x="431" y="291" textAnchor="middle" fontSize="7" fontWeight="900" fill="url(#taktText)" letterSpacing="0.5">ТАКТ AI</text>}
+            {!hints.laptop && <text x="431" y="291" textAnchor="middle" fontSize="7" fontWeight="900" fill="url(#taktText)" letterSpacing="0.5">{t("room.brand")}</text>}
           </g>
         ) : (
           <image href="/brand/emblem.webp" x="381" y="256" width="38" height="28" opacity="0.5" />
@@ -461,7 +461,7 @@ export function Room({ state, highlight, open, t, compact = false, hints = {} }:
         )}
         <path d="M316 310h168l10 10H306z" fill="#3b4778" />
         <path d="M316 310h168" stroke="#6b7bb8" strokeWidth="1" />
-        <text x="400" y="318.5" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#c4b5fd" letterSpacing="1.5" opacity="0.8">ТАКТ</text>
+        <text x="400" y="318.5" textAnchor="middle" fontSize="5.5" fontWeight="800" fill="#c4b5fd" letterSpacing="1.5" opacity="0.8">{t("room.brandShort")}</text>
       </g>
 
       {/* Кружка с паром (с мониторами и лампой справа переезжает на левый край стола) */}

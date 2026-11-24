@@ -7,6 +7,7 @@ import { boardQuests, cleanRun, dailyFor, DAILY_BONUS, DAILY_COUNT, levelOf, don
 import { basePay, skillLevel } from "@/core/economy";
 import type { GameState, ItemCategory, ItemDef } from "@/core/types";
 import type { GameApi } from "./useGame";
+import { useL } from "./locale";
 
 export function Orders({ game, state, openNeira }: { game: GameApi; state: GameState; openNeira: () => void }) {
   const { t, dispatch } = game;
@@ -330,8 +331,9 @@ export function Journal({ game, state }: { game: GameApi; state: GameState }) {
 
 /** Звёзды за заказ: ★★★ от 95%, ★★ от 85%. */
 export function Stars({ n, className = "" }: { n: number; className?: string }) {
+  const L = useL();
   return (
-    <span className={`font-mono tracking-wider text-gold ${className}`} aria-label={`${n} из 3`}>
+    <span className={`font-mono tracking-wider text-gold ${className}`} aria-label={`${n} ${L("из", "von")} 3`}>
       {"★".repeat(n)}
       <span className="text-muted/40">{"★".repeat(3 - n)}</span>
     </span>

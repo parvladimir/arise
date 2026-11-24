@@ -3,6 +3,7 @@
 // Настройки (deploy/.env на сервере): GAME_BOT_TOKEN, GAME_BOT_USERNAME, GAME_CHANNEL, GAME_URL, GAME_BOT_ADMINS.
 // Бот должен быть администратором канала (без права публикации), иначе Telegram не покажет ему подписчиков.
 
+import { getDb } from "./db";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { accessDb, issueKey, trackLead, type Player, type TgUser } from "./access";
@@ -135,6 +136,16 @@ async function exportCsv(chatId: number) {
   form.set("chat_id", String(chatId));
   form.set("document", new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }), `ai-rise-players-${new Date().toISOString().slice(0, 10)}.csv`);
   await api("sendDocument", form, 30000);
+  // Аккаунты с почтой (в том числе немецкие игроки): язык, источник и согласие на письма с датой.
+  const accs = getDb()
+    .prepare("SELECT id, email, lang, source, consent, consent_at, created_at FROM users WHERE email NOT LIKE '%@telegram' ORDER BY created_at")
+    .all() as { id: number; email: string; lang: string | null; source: string | null; consent: number; consent_at: number | null; created_at: number }[];
+  const acc = ["id,email,lang,source,newsletter_consent,consent_at,registered"];
+  for (const r of accs) acc.push([r.id, r.email, r.lang ?? "ru", r.source, r.consent ? "yes" : "no", iso(r.consent_at ?? 0), iso(r.created_at)].map(q).join(","));
+  const form2 = new FormData();
+  form2.set("chat_id", String(chatId));
+  form2.set("document", new Blob(["\ufeff" + acc.join("\n")], { type: "text/csv" }), `ai-rise-accounts-${new Date().toISOString().slice(0, 10)}.csv`);
+  await api("sendDocument", form2, 30000);
 }
 
 type Update = {

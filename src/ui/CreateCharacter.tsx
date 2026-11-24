@@ -18,7 +18,7 @@ export function takeDemoBonus(): number {
 }
 
 /** Имя для старта без анкеты: первое слово имени из Telegram. */
-export const startName = (game: GameApi) => (game.account?.name ?? "").trim().split(/\s+/)[0]?.slice(0, 24) || "Саша";
+export const startName = (game: GameApi) => (game.account?.name ?? "").trim().split(/\s+/)[0]?.slice(0, 24) || game.t("ui.create.defaultName");
 
 /** Сразу в игру: без анкеты, с именем из Telegram и ₵ из демо. */
 export function quickStart(game: GameApi) {
@@ -61,7 +61,7 @@ export function ProfileForm({
       className="anim-rise w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit({ name: name.trim().slice(0, 24) || "Саша", avatar, pronoun });
+        onSubmit({ name: name.trim().slice(0, 24) || t("ui.create.defaultName"), avatar, pronoun });
       }}
     >
       <h1 className="text-2xl font-bold">{t("ui.create.title")}</h1>
@@ -104,7 +104,7 @@ export function ProfileForm({
               onClick={() => setAvatar(id)}
               className={`grid place-items-center justify-self-center rounded-full p-0.5 transition ${avatar === id ? "ring-2 ring-ai" : "opacity-70 hover:opacity-100"}`}
             >
-              <Avatar id={id} size={44} label={`Вариант ${looks.indexOf(id) + 1}`} />
+              <Avatar id={id} size={44} label={t("ui.create.variant", { n: looks.indexOf(id) + 1 })} />
             </button>
           ))}
         </div>
@@ -126,7 +126,7 @@ export function CreateCharacter({ game }: { game: GameApi }) {
     <main className="flex min-h-dvh items-start justify-center px-4 py-10 sm:pt-[12vh]">
       <ProfileForm
         game={game}
-        initial={{ name: startName(game) === "Саша" ? "" : startName(game), avatar: "a1", pronoun: "they" }}
+        initial={{ name: startName(game) === game.t("ui.create.defaultName") ? "" : startName(game), avatar: "a1", pronoun: "they" }}
         submitLabel={`${game.t("ui.create.start")} →`}
         onCancel={() => game.setScreen("menu")}
         onSubmit={(v) => game.startNew({ ...v, level: "novice" }, takeDemoBonus())}
@@ -145,7 +145,7 @@ export function ProfileEditor({ game, onClose }: { game: GameApi; onClose: () =>
       <ProfileForm
         game={game}
         initial={{ name: p.name, avatar: p.avatar, pronoun: p.pronoun }}
-        submitLabel="Сохранить"
+        submitLabel={game.t("ui.save")}
         onCancel={onClose}
         onSubmit={(v) => {
           game.dispatch({ type: "setProfile", ...v });

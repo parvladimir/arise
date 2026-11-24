@@ -2,7 +2,7 @@
 // Демо-заказ на промо-странице: собери промпт из карточек, посмотри ответ ИИ и забери ₵ в игру.
 
 import { useEffect, useRef, useState } from "react";
-import { DEMO_BONUS, DEMO_CLIENT, DEMO_COOKIE, DEMO_ROWS, demoComplete, demoPrompt, demoResult, type DemoPicks, type DemoSlot } from "@/core/demo";
+import { DEMO_BONUS, DEMO_COOKIE, demoClient, demoComplete, demoPrompt, demoResult, demoRows, type DemoLocale, type DemoPicks, type DemoSlot } from "@/core/demo";
 import { MascotHead } from "./Mascot";
 
 type Phase = "pick" | "typing" | "done";
@@ -29,11 +29,32 @@ function useTyping(text: string, run: boolean, onDone: () => void) {
   return shown;
 }
 
-export function GateDemo({ botUrl }: { botUrl: string }) {
+// Подписи демо: русская версия — как была, немецкая — для промо-страницы ?lang=de (вход по почте, без Telegram).
+const L = {
+  ru: {
+    badge: "Сыграй сейчас", time: "30 секунд, без входа", ask: "Собери промпт для нейросети: выбери по одной карточке в каждой строке.",
+    send: "Отправить нейросети →", pickN: (n: number) => `Выбери карточки: ${n} из 3`, yours: "Твой промпт:", thinking: "Нейра думает…",
+    rate: (n: number) => `Оценка: ${n} из 3`, perfect: "Идеально! Роль, факты и формат: так нейросеть понимает с первого раза. Это и есть хороший промпт.",
+    retry: (b: number) => `↻ Исправить промпт и получить все ${b} ₵`, claim: (r: number) => `✈ Забрать ${r > 0 ? `${r} ₵` : "старт"} и играть дальше`,
+    note: "Вход через Telegram-бота: подписка на канал, и ты в игре.",
+  },
+  de: {
+    badge: "Jetzt spielen", time: "30 Sekunden, ohne Anmeldung", ask: "Bau einen Prompt für die KI: Wähl in jeder Zeile eine Karte.",
+    send: "An die KI senden →", pickN: (n: number) => `Karten wählen: ${n} von 3`, yours: "Dein Prompt:", thinking: "TAKT AI denkt nach…",
+    rate: (n: number) => `Bewertung: ${n} von 3`, perfect: "Perfekt! Rolle, Fakten und Format: So versteht dich die KI beim ersten Mal. Genau das ist ein guter Prompt.",
+    retry: (b: number) => `↻ Prompt verbessern und alle ${b} ₵ holen`, claim: (r: number) => `▶ ${r > 0 ? `${r} ₵ mitnehmen` : "Jetzt starten"} und weiterspielen`,
+    note: "Kostenlos mit E-Mail anmelden – dein Fortschritt bleibt gespeichert.",
+  },
+};
+
+export function GateDemo({ botUrl, locale = "ru" }: { botUrl: string; locale?: DemoLocale }) {
+  const tx = L[locale];
+  const DEMO_CLIENT = demoClient(locale);
+  const DEMO_ROWS = demoRows(locale);
   const [picks, setPicks] = useState<DemoPicks>({});
   const [phase, setPhase] = useState<Phase>("pick");
   const [thinking, setThinking] = useState(false);
-  const result = demoResult(picks);
+  const result = demoResult(picks, locale);
   const shown = useTyping(result.answer, phase === "typing" && !thinking, () => setPhase("done"));
   const ready = demoComplete(picks);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -62,8 +83,8 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
   return (
     <div id="demo" className="mx-auto w-full max-w-md rounded-3xl border border-ai/40 bg-surface/90 p-4 text-left shadow-2xl shadow-ai/20 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-ai/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-ai">Сыграй сейчас</span>
-        <span className="text-xs text-muted">30 секунд, без входа</span>
+        <span className="rounded-full bg-ai/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-ai">{tx.badge}</span>
+        <span className="text-xs text-muted">{tx.time}</span>
       </div>
 
       <div className="mt-4 flex gap-3">
@@ -76,7 +97,7 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
         </div>
       </div>
 
-      <p className="mt-4 text-sm font-semibold">Собери промпт для нейросети: выбери по одной карточке в каждой строке.</p>
+      <p className="mt-4 text-sm font-semibold">{tx.ask}</p>
 
       <div className="mt-3 grid gap-3">
         {DEMO_ROWS.map((row, n) => (
@@ -115,19 +136,19 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
           onClick={send}
           className="mt-4 min-h-12 w-full rounded-2xl bg-ai px-4 font-bold text-white shadow-lg shadow-ai/30 transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none"
         >
-          {ready ? "Отправить нейросети →" : `Выбери карточки: ${Object.keys(picks).length} из 3`}
+          {ready ? tx.send : tx.pickN(Object.keys(picks).length)}
         </button>
       )}
 
       {phase !== "pick" && (
         <div className="mt-4">
           <p className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-muted">
-            <b className="text-ink">Твой промпт:</b> {demoPrompt(picks)}
+            <b className="text-ink">{tx.yours}</b> {demoPrompt(picks, locale)}
           </p>
           <div className="mt-3 flex gap-3">
             <MascotHead mood={phase === "done" && result.good === 3 ? "happy" : "think"} className="h-10 w-10 shrink-0" />
             <div className="min-w-0 flex-1 whitespace-pre-line rounded-2xl rounded-tl-sm border border-cyan-400/30 bg-cyan-400/5 px-3 py-2 text-sm leading-relaxed">
-              {thinking ? <span className="text-muted">Нейра думает…</span> : shown}
+              {thinking ? <span className="text-muted">{tx.thinking}</span> : shown}
             </div>
           </div>
         </div>
@@ -136,7 +157,7 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
       {phase === "done" && (
         <div ref={resultRef} className="anim-rise mt-4 rounded-2xl border border-white/10 bg-white/5 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-lg tracking-widest text-amber-300" aria-label={`Оценка: ${result.good} из 3`}>
+            <span className="text-lg tracking-widest text-amber-300" aria-label={tx.rate(result.good)}>
               {"★".repeat(result.good)}
               <span className="text-white/20">{"★".repeat(3 - result.good)}</span>
             </span>
@@ -144,7 +165,7 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
           </div>
           {result.good === 3 ? (
             <p className="mt-2 text-sm">
-              Идеально! Роль, факты и формат: так нейросеть понимает с первого раза. Это и есть хороший промпт.
+              {tx.perfect}
             </p>
           ) : (
             <ul className="mt-2 grid gap-1 text-sm">
@@ -159,7 +180,7 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
               onClick={retry}
               className="mt-3 min-h-11 w-full rounded-2xl border border-ai/60 px-4 text-sm font-bold text-ink transition hover:bg-ai/10"
             >
-              ↻ Исправить промпт и получить все {DEMO_BONUS} ₵
+              {tx.retry(DEMO_BONUS)}
             </button>
           )}
           <a
@@ -167,9 +188,9 @@ export function GateDemo({ botUrl }: { botUrl: string }) {
             onClick={claim}
             className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-ai px-4 text-center font-bold text-white shadow-lg shadow-ai/30 transition hover:brightness-110"
           >
-            ✈ Забрать {result.reward > 0 ? `${result.reward} ₵` : "старт"} и играть дальше
+            {tx.claim(result.reward)}
           </a>
-          <p className="mt-2 text-center text-xs text-muted">Вход через Telegram-бота: подписка на канал, и ты в игре.</p>
+          <p className="mt-2 text-center text-xs text-muted">{tx.note}</p>
         </div>
       )}
     </div>

@@ -61,9 +61,65 @@ export const DEMO_ROWS: DemoRow[] = [
   },
 ];
 
+// Немецкая версия демо (?lang=de): те же id карточек и та же логика, тексты под немецкое кафе.
+export const DEMO_CLIENT_DE = {
+  name: "Café „Bohne“",
+  message: "Hi! Wir starten mit dem Kürbis-Latte, bis Sonntag 20 % Rabatt. Wir brauchen einen Post für unseren WhatsApp-Kanal. Ihr findet uns in der Gartenstraße 5.",
+};
+
+export const DEMO_ROWS_DE: DemoRow[] = [
+  {
+    slot: "role",
+    label: "Wer soll die KI sein",
+    hint: "Die Rolle bestimmt Ton und Stil",
+    options: [
+      { id: "r-none", text: "Du bist eine KI", good: false, why: "Ohne Rolle schreibt die KI trocken wie ein Lexikon." },
+      { id: "r-smm", text: "Du bist Social-Media-Managerin eines gemütlichen Cafés", good: true },
+      { id: "r-poet", text: "Du bist ein großer Dichter", good: false, why: "Ein Dichter schreibt schön, aber keinen Post, der verkauft." },
+    ],
+  },
+  {
+    slot: "task",
+    label: "Was soll sie tun",
+    hint: "Aufgabe und Fakten, die die KI nicht kennt",
+    options: [
+      { id: "t-short", text: "Schreib einen Post über Kaffee", good: false, why: "Die KI wusste nichts von Latte, Rabatt und Adresse und hat allgemeines Blabla erfunden." },
+      { id: "t-guess", text: "Schreib Werbung für ein neues Getränk", good: false, why: "Welches Getränk? Ohne Fakten muss die KI raten." },
+      { id: "t-full", text: "Post über den Kürbis-Latte: 20 % Rabatt bis Sonntag, Gartenstraße 5", good: true },
+    ],
+  },
+  {
+    slot: "format",
+    label: "Wie soll die Antwort sein",
+    hint: "Format: Länge, Art, Schluss",
+    options: [
+      { id: "f-tg", text: "Max. 300 Zeichen, 2 Emojis, am Ende einladen", good: true },
+      { id: "f-any", text: "Wie du willst", good: false, why: "Ohne Format entscheidet die KI selbst – oft kommt ein Roman raus, den keiner zu Ende liest." },
+      { id: "f-long", text: "Ausführlich, eine ganze Seite", good: false, why: "Für einen Kanal-Post ist eine ganze Seite viel zu lang." },
+    ],
+  },
+];
+
+const ANSWERS_DE = {
+  perfect:
+    "🎃 Der Herbst ist da – im Café „Bohne“! Unser neuer Kürbis-Latte mit Zimt und zartem Milchschaum wartet auf dich. Bis Sonntag 20 % Rabatt. Komm vorbei in der Gartenstraße 5 ☕",
+  vague:
+    "Kaffee ist eines der beliebtesten Getränke der Welt. Er macht wach, hebt die Laune und hilft beim Start in den Tag. Kommt zu uns auf einen leckeren Kaffee!",
+  dry: "Kürbis-Latte. 20 % Rabatt bis Sonntag. Adresse: Gartenstraße 5.",
+  poet: "Das Laub, es raschelt, der Kürbis träumt im Feld,\nich geh zur „Bohne“, wo der Latte mir gefällt…\nMit zwanzig Prozent (bis Sonntag nur, oh weh!),\nin der Gartenstraße fünf – ich komm, juchhe!",
+  long:
+    "Liebe Gäste! Wir freuen uns sehr, euch mitteilen zu dürfen, dass es in unserem Café „Bohne“ ein neues Getränk gibt: den Kürbis-Latte. Seine Geschichte beginnt mit den Traditionen des Herbstes… Der Kürbis-Latte wird aus Espresso, Milch und Kürbispüree mit Gewürzen zubereitet: Zimt, Muskat, Nelken und Ingwer. Jede dieser Zutaten… (und noch 2000 Zeichen)",
+};
+
+export type DemoLocale = "ru" | "de";
+const rowsOf = (locale: DemoLocale = "ru") => (locale === "de" ? DEMO_ROWS_DE : DEMO_ROWS);
+export const demoClient = (locale: DemoLocale = "ru") => (locale === "de" ? DEMO_CLIENT_DE : DEMO_CLIENT);
+export const demoRows = rowsOf;
+
 export type DemoPicks = Partial<Record<DemoSlot, string>>;
 
-const pick = (picks: DemoPicks, slot: DemoSlot) => DEMO_ROWS.find((r) => r.slot === slot)?.options.find((o) => o.id === picks[slot]);
+const pick = (picks: DemoPicks, slot: DemoSlot, locale: DemoLocale = "ru") =>
+  rowsOf(locale).find((r) => r.slot === slot)?.options.find((o) => o.id === picks[slot]);
 
 export const demoComplete = (picks: DemoPicks) => DEMO_ROWS.every((r) => pick(picks, r.slot));
 
@@ -75,7 +131,7 @@ export interface DemoResult {
   notes: string[];
 }
 
-const ANSWERS = {
+const ANSWERS_RU = {
   perfect:
     "🎃 Осень пришла в «Зерно»! Новый тыквенный латте с корицей и нежной пенкой уже ждёт тебя. До воскресенья скидка 20%. Заходи на Садовую, 5, согреем! ☕",
   vague:
@@ -87,10 +143,11 @@ const ANSWERS = {
 };
 
 /** Ответ «Нейры» и награда за собранный промпт. Слабые карточки дают узнаваемо слабый ответ. */
-export function demoResult(picks: DemoPicks): DemoResult {
-  const role = pick(picks, "role");
-  const task = pick(picks, "task");
-  const format = pick(picks, "format");
+export function demoResult(picks: DemoPicks, locale: DemoLocale = "ru"): DemoResult {
+  const ANSWERS = locale === "de" ? ANSWERS_DE : ANSWERS_RU;
+  const role = pick(picks, "role", locale);
+  const task = pick(picks, "task", locale);
+  const format = pick(picks, "format", locale);
   const chosen = [role, task, format].filter((o): o is DemoOption => Boolean(o));
   const good = chosen.filter((o) => o.good).length;
   const answer = !task?.good
@@ -112,7 +169,7 @@ export function demoBonusFrom(raw: string | undefined | null): number {
 }
 
 /** Промпт, собранный из карточек, как его увидит игрок. */
-export const demoPrompt = (picks: DemoPicks) =>
-  DEMO_ROWS.map((r) => pick(picks, r.slot)?.text)
+export const demoPrompt = (picks: DemoPicks, locale: DemoLocale = "ru") =>
+  rowsOf(locale).map((r) => pick(picks, r.slot, locale)?.text)
     .filter(Boolean)
     .join(". ") + (demoComplete(picks) ? "." : "");

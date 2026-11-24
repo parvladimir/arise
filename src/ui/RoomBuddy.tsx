@@ -6,6 +6,7 @@ import { currentGoal, dailyFor, pendingIncome } from "@/core/engine";
 import type { GameState } from "@/core/types";
 import { Mascot, type MascotMood, type MascotPose } from "./Mascot";
 import { todayKey } from "./Apps";
+import { useL } from "./locale";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 export type BuddyAction = "goal" | "phone" | "orders" | "shop";
@@ -48,6 +49,7 @@ function tipsFor(state: GameState, t: T): Tip[] {
  * говорит подсказки в облачке и радуется наградам. Нажми на него — следующая подсказка.
  */
 export function RoomBuddy({ state, t, motion, onAction, compact }: { state: GameState; t: T; motion: boolean; onAction: (a: BuddyAction) => void; compact: boolean }) {
+  const L = useL();
   const tips = useMemo(() => tipsFor(state, t), [state, t]);
   const [spot, setSpot] = useState(0);
   const [walking, setWalking] = useState(false);
@@ -122,7 +124,7 @@ export function RoomBuddy({ state, t, motion, onAction, compact }: { state: Game
             className={`buddy-bubble pointer-events-auto absolute bottom-[92%] ${compact ? "w-[min(210px,58vw)] p-2.5 text-[12px]" : "w-[min(260px,62vw)] p-3 text-[13px]"} rounded-2xl border border-ai/50 bg-surface/95 text-left leading-snug text-ink shadow-2xl shadow-ai/30 backdrop-blur ${bubbleRight ? "right-[40%]" : "left-[40%]"}`}
             key={`${tipIndex}:${joy}`}
           >
-            <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ai">ТАКТ AI</p>
+            <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ai">{L("ТАКТ AI", "TAKT AI")}</p>
             <p>{tip.text}</p>
             {"action" in tip && tip.action && (
               <button onClick={() => onAction(tip.action!)} className="mt-2 rounded-lg bg-ai px-3 py-1 text-xs font-semibold text-white hover:brightness-110">

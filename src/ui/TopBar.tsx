@@ -8,6 +8,7 @@ import type { GameState } from "@/core/types";
 import { Avatar } from "./Avatar";
 import { ProfileEditor } from "./CreateCharacter";
 import type { GameApi } from "./useGame";
+import { useL } from "./locale";
 
 export function TopBar({
   game,
@@ -25,6 +26,7 @@ export function TopBar({
   /** Кто ждёт ответа в чате — спокойная плашка рядом с целью. */
   waiting?: { label: string; onClick: () => void };
 }) {
+  const L = useL();
   const { t } = game;
   const lvl = levelFromXp(state.xp);
   const goal = currentGoal(state, content);
@@ -41,14 +43,14 @@ export function TopBar({
             <div className="text-sm font-semibold">{state.profile.name}</div>
             <div className="flex items-center gap-1.5 text-xs text-muted">
               <span>{t("ui.level", { level: lvl.level })}</span>
-              <span className="relative h-1.5 w-14 overflow-hidden rounded bg-surface-2" aria-label={`XP ${lvl.into} из ${lvl.need}`}>
+              <span className="relative h-1.5 w-14 overflow-hidden rounded bg-surface-2" aria-label={`XP ${lvl.into} ${L("из", "von")} ${lvl.need}`}>
                 <span className="absolute inset-y-0 left-0 rounded bg-ai" style={{ width: `${(lvl.into / lvl.need) * 100}%` }} />
               </span>
             </div>
           </div>
         </div>
 
-        <div className="font-mono text-lg font-semibold text-gold" aria-label="Кредиты">{state.money} ₵</div>
+        <div className="font-mono text-lg font-semibold text-gold" aria-label={L("Кредиты", "Credits")}>{state.money} ₵</div>
         {(state.streak ?? 0) >= 1 && (
           <div
             className="streak-chip flex items-center gap-1 rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 text-xs font-bold text-gold"
@@ -86,7 +88,7 @@ export function TopBar({
                 <span className="text-muted">{motion ? t("ui.on") : t("ui.off")}</span>
               </button>
               <button onClick={() => { setOpen(false); setProfileOpen(true); }} className="w-full rounded-md px-2 py-2 text-left text-sm hover:bg-surface-2">
-                👤 Персонаж: имя и внешность
+                {L("👤 Персонаж: имя и внешность", "👤 Figur: Name und Aussehen")}
               </button>
               {game.account?.email === "" && (
                 <button
@@ -99,11 +101,11 @@ export function TopBar({
                   }}
                   className="w-full rounded-md px-2 py-2 text-left text-sm hover:bg-surface-2"
                 >
-                  ✉ Играл раньше по почте? Войти и вернуть прогресс
+                  {L("✉ Играл раньше по почте? Войти и вернуть прогресс", "✉ Schon mit E-Mail gespielt? Anmelden und Fortschritt holen")}
                 </button>
               )}
               <button onClick={() => game.setScreen("menu")} className="w-full rounded-md px-2 py-2 text-left text-sm hover:bg-surface-2">
-                ← Главное меню
+                {L("← Главное меню", "← Hauptmenü")}
               </button>
               <p className="px-2 pt-2 text-xs text-muted">{t("ui.prototypeNoteCloud")}</p>
             </div>

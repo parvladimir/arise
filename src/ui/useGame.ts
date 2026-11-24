@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { content } from "@/content";
 import { makeTranslator } from "@/content/i18n";
+import { useLocale } from "./locale";
 import { apply, refreshQuests, type Ctx } from "@/core/engine";
 import { browserStorage, deserialize, serialize } from "@/core/save";
 import type { Action, GameEvent, GameState } from "@/core/types";
@@ -54,7 +55,8 @@ export function useGame(account: Account | null) {
   const [savedAt, setSavedAt] = useState(0);
   const stateRef = useRef<GameState | null>(null);
 
-  const t = useMemo(() => makeTranslator("ru", state?.profile.pronoun ?? "they"), [state?.profile.pronoun]);
+  const locale = useLocale();
+  const t = useMemo(() => makeTranslator(locale, state?.profile.pronoun ?? "they"), [locale, state?.profile.pronoun]);
   const ctx: Ctx = useMemo(() => ({ content, t }), [t]);
 
   useEffect(() => {

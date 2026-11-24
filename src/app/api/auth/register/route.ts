@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { addEmail, createSession, linkTelegram, register, tooManyAttempts } from "@/server/auth";
+import { addEmail, createSession, linkTelegram, register, setSignupMeta, tooManyAttempts } from "@/server/auth";
 import { clientIp, currentUser, json, readJson, sameOrigin, setSessionCookie } from "@/server/http";
 import { accessPlayer, NO_AUTO_COOKIE } from "@/server/tgauth";
 
@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
   const cur = currentUser(req);
   const user = cur && cur.email === "" ? addEmail(cur.id, body.email, body.password) : register(body.email, body.password);
   if (typeof user === "string") return json({ error: user }, user === "taken" ? 409 : 400);
+  if (body.lang === "de") setSignupMeta(user.id, { lang: body.lang, source: body.source, consent: body.consent });
   const { token } = createSession(user.id);
   const player = accessPlayer(req);
   if (player) linkTelegram(user.id, player.tg_id, player.name);

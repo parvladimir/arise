@@ -16,9 +16,10 @@ function countHits(text: string, pattern: string): number {
   const re = new RegExp(pattern, "g");
   let hits = 0;
   for (const m of text.matchAll(re)) {
-    const before = text.slice(Math.max(0, (m.index ?? 0) - 5), m.index ?? 0);
-    const negatable = !/^(не|без)(\s|$)/.test(m[0]);
-    if (negatable && /(^|\s)(не|без)\s$/.test(before)) continue;
+    // Отрицания: русские «не/без» и немецкие «nicht/kein…/ohne».
+    const before = text.slice(Math.max(0, (m.index ?? 0) - 8), m.index ?? 0);
+    const negatable = !/^(не|без|nicht|kein\w*|ohne)(\s|$)/.test(m[0]);
+    if (negatable && /(^|\s)(не|без|nicht|keine?[mnrs]?|ohne)\s$/.test(before)) continue;
     hits += 1;
   }
   return hits;

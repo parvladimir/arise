@@ -80,6 +80,16 @@ export function register(emailRaw: unknown, password: unknown): User | AuthError
   return { id: Number(r.lastInsertRowid), email };
 }
 
+/** Данные регистрации (немецкая версия): язык, источник и согласие на письма с отметкой времени. */
+export function setSignupMeta(userId: number, meta: { lang?: unknown; source?: unknown; consent?: unknown }, now = Date.now()) {
+  const lang = meta.lang === "de" || meta.lang === "ru" ? meta.lang : null;
+  const source = typeof meta.source === "string" ? meta.source.replace(/[^\w-]/g, "").slice(0, 32) || null : null;
+  const consent = meta.consent === true ? 1 : 0;
+  getDb()
+    .prepare("UPDATE users SET lang = COALESCE(?, lang), source = COALESCE(?, source), consent = ?, consent_at = ? WHERE id = ?")
+    .run(lang, source, consent, consent ? now : null, userId);
+}
+
 export function login(emailRaw: unknown, password: unknown): User | AuthError {
   const email = normalizeEmail(emailRaw);
   if (!email || typeof password !== "string") return "wrongLogin";

@@ -37,6 +37,11 @@ export function openDb(file?: string): DatabaseSync {
   if (!cols.includes("tg_id")) d.exec("ALTER TABLE users ADD COLUMN tg_id INTEGER");
   if (!cols.includes("name")) d.exec("ALTER TABLE users ADD COLUMN name TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_tg ON users(tg_id)");
+  // Немецкая версия: язык, откуда пришёл, согласие на рассылку (по умолчанию нет) и когда оно дано.
+  if (!cols.includes("lang")) d.exec("ALTER TABLE users ADD COLUMN lang TEXT");
+  if (!cols.includes("source")) d.exec("ALTER TABLE users ADD COLUMN source TEXT");
+  if (!cols.includes("consent")) d.exec("ALTER TABLE users ADD COLUMN consent INTEGER NOT NULL DEFAULT 0");
+  if (!cols.includes("consent_at")) d.exec("ALTER TABLE users ADD COLUMN consent_at INTEGER");
   // Страховка прогресса: если новое сохранение «откатывает» опыт, прошлая версия остаётся здесь.
   d.exec(`
     CREATE TABLE IF NOT EXISTS save_history (

@@ -16,7 +16,11 @@ const SECONDS = {
   hasty: { dialog: 5, attempt: 20, shop: 10 },
 } as const;
 
-const ctx: Ctx = { content, t: makeTranslator("ru", "they") };
+let ctx: Ctx = { content, t: makeTranslator("ru", "they") };
+/** Язык текстов в симуляции (длина ответов влияет на проверки «до N знаков»). */
+export function setSimLocale(locale: "ru" | "de") {
+  ctx = { content, t: makeTranslator(locale, "they") };
+}
 
 export interface SimResult {
   profile: Profile;

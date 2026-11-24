@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, ACCESS_DAYS, markOpened, playerByKey } from "@/server/access";
 import { DEMO_COOKIE, DEMO_BONUS } from "@/core/demo";
 import { NO_AUTO_COOKIE, resolveUser } from "@/server/tgauth";
+import { LANG_COOKIE } from "@/core/locale";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,6 +28,8 @@ export async function GET(req: NextRequest) {
   req.cookies.delete(NO_AUTO_COOKIE);
   res.cookies.set(NO_AUTO_COOKIE, "", { path: "/", maxAge: 0 });
   resolveUser(req, res, player);
+  // Ссылка из Telegram-бота — русская версия, даже если браузер на другом языке (выбор игрока не трогаем).
+  if (!req.cookies.get(LANG_COOKIE)) res.cookies.set(LANG_COOKIE, "ru", { sameSite: "lax", path: "/", maxAge: 400 * 86400 });
   // Пришёл из демо на промо-странице: заработанные там ₵ ждут в новой игре.
   if (player.source === "demo" && !req.cookies.get(DEMO_COOKIE)) {
     res.cookies.set(DEMO_COOKIE, String(DEMO_BONUS), { sameSite: "lax", path: "/", maxAge: 30 * 86400 });

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GameState, NpcId } from "@/core/types";
 import type { GameApi } from "./useGame";
 import { TaktLogo } from "./Mascot";
+import { useL } from "./locale";
 
 export const AVATAR_COLOR: Record<NpcId, string> = {
   dima: "#4f8cff",
@@ -34,6 +35,7 @@ export function Phone({
   onAccepted: (questId: string) => void;
   motion?: boolean;
 }) {
+  const L = useL();
   const { t, dispatch } = game;
   const npcs: NpcId[] = [];
   for (const m of [...state.messages].reverse()) if (!npcs.includes(m.npc)) npcs.push(m.npc);
@@ -77,7 +79,7 @@ export function Phone({
         )}
         {!open && (
           <span className="ml-auto flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-muted">
-            <TaktLogo className="h-5" /> ТАКТ
+            <TaktLogo className="h-5" /> {L("ТАКТ", "TAKT")}
           </span>
         )}
       </div>
@@ -120,7 +122,7 @@ export function Phone({
                     <span className="block truncate text-sm text-muted">{t(last.textKey, last.vars)}</span>
                   </span>
                   {waiting && <span className="shrink-0 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">{t(tail?.offerQuest ? "ui.phone.offer" : "ui.phone.waiting")}</span>}
-                  {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-bad" aria-label="непрочитано" />}
+                  {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-bad" aria-label={L("непрочитано", "ungelesen")} />}
                 </button>
               </li>
             );

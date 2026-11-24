@@ -3,7 +3,8 @@ import { content } from "@/content";
 import { makeTranslator } from "@/content/i18n";
 import { newGameState } from "@/core/engine";
 import { serialize } from "@/core/save";
-import { createSession, deleteSession, hashPassword, loadSave, login, register, resetAttempts, storeSave, tooManyAttempts, userFromToken, verifyPassword } from "./auth";
+import { createSession, deleteSession, hashPassword, loadSave, login, register, resetAttempts, setSignupMeta, storeSave, tooManyAttempts, userFromToken, verifyPassword } from "./auth";
+import { getDb } from "./db";
 import { openDb, setDb } from "./db";
 
 beforeEach(() => {
@@ -54,4 +55,16 @@ describe("аккаунты", () => {
     expect(tooManyAttempts("k", 1000)).toBe(true);
     expect(tooManyAttempts("k", 1000 + 16 * 60 * 1000)).toBe(false);
   });
+
+  it("немецкая регистрация: язык, источник и согласие на письма с датой (по умолчанию — без согласия)", () => {
+    const a = register("anna@example.de", "password1");
+    const b = register("ben@example.de", "password1");
+    if (typeof a === "string" || typeof b === "string") throw new Error("register");
+    setSignupMeta(a.id, { lang: "de", source: "wa", consent: true }, 1000);
+    setSignupMeta(b.id, { lang: "de", source: "wa<script>", consent: "yes" });
+    const row = (id: number) => getDb().prepare("SELECT lang, source, consent, consent_at FROM users WHERE id = ?").get(id);
+    expect(row(a.id)).toEqual({ lang: "de", source: "wa", consent: 1, consent_at: 1000 });
+    expect(row(b.id)).toEqual({ lang: "de", source: "wascript", consent: 0, consent_at: null });
+  });
 });
+

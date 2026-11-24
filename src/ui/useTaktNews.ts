@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { TgPost } from "@/core/tgNews";
+import { useLocale } from "./locale";
 
 export const TG_URL = "https://t.me/takt_news_ai";
 
@@ -20,8 +21,11 @@ function load(): Promise<TgPost[]> {
 
 /** Свежие посты канала ТАКТ. Пока не загрузились или Telegram недоступен — пустой список. */
 export function useTaktNews(): TgPost[] {
+  // Посты русского Telegram-канала — только в русской версии; в немецкой — новости Ривертона из словаря.
+  const ru = useLocale() === "ru";
   const [posts, setPosts] = useState<TgPost[]>(cache ?? []);
   useEffect(() => {
+    if (!ru) return;
     let alive = true;
     load().then((p) => alive && setPosts(p));
     const id = window.setInterval(() => {
@@ -32,6 +36,6 @@ export function useTaktNews(): TgPost[] {
       alive = false;
       window.clearInterval(id);
     };
-  }, []);
-  return posts;
+  }, [ru]);
+  return ru ? posts : [];
 }

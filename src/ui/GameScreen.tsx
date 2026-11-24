@@ -22,6 +22,7 @@ import { TopBar } from "./TopBar";
 import { Finale } from "./Finale";
 import { RoomBuddy } from "./RoomBuddy";
 import type { GameApi } from "./useGame";
+import { useL } from "./locale";
 
 const ALL_APPS: AppId[] = ["neira", "school", "orders", "shop", "skills", "journal"];
 const FUTURE_APPS = ["pixela", "flow", "code"] as const;
@@ -72,6 +73,7 @@ function useNarrow(): boolean {
 }
 
 export function GameScreen({ game, state }: { game: GameApi; state: GameState }) {
+  const L = useL();
   const { t } = game;
   // Новичок, который ещё не начинал школу, сразу попадает в неё.
   const [startInSchool] = useState(() => goalTarget(state).app === "school" && !state.flags.some((f) => f.startsWith("school:")));
@@ -223,7 +225,7 @@ export function GameScreen({ game, state }: { game: GameApi; state: GameState })
       </div>
 
       {/* Нижняя навигация на телефоне */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Навигация">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label={L("Навигация", "Navigation")}>
         {(["room", "laptop", "phone"] as View[]).map((v) => (
           <button
             key={v}
@@ -233,7 +235,7 @@ export function GameScreen({ game, state }: { game: GameApi; state: GameState })
           >
             <NavIcon v={v} />
             {t(`ui.nav.${v}`)}
-            {v === "phone" && state.unread.length > 0 && <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-bad" aria-label="новые сообщения" />}
+            {v === "phone" && state.unread.length > 0 && <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-bad" aria-label={L("новые сообщения", "neue Nachrichten")} />}
             {highlight === v && view !== v && <span className="anim-glow absolute left-[30%] top-2 h-2 w-2 rounded-full bg-ok" aria-hidden />}
           </button>
         ))}

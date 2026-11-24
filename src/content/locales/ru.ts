@@ -7,6 +7,7 @@ import { ruModes } from "./ru.modes";
 import { ruDrive } from "./ru.drive";
 import { ruBuddy } from "./ru.buddy";
 import { ruAct4 } from "./ru.act4";
+import { ruExtra } from "./ru.extra";
 
 export const ru: Record<string, string> = {
   // ---------- Интерфейс ----------
@@ -1023,4 +1024,5 @@ export const ru: Record<string, string> = {
   ...ruDrive,
   ...ruBuddy,
   ...ruAct4,
+  ...ruExtra,
 };
