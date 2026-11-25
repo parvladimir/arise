@@ -43,7 +43,7 @@ const L = {
     send: "An die KI senden →", pickN: (n: number) => `Karten wählen: ${n} von 3`, yours: "Dein Prompt:", thinking: "TAKT AI denkt nach…",
     rate: (n: number) => `Bewertung: ${n} von 3`, perfect: "Perfekt! Rolle, Fakten und Format: So versteht dich die KI beim ersten Mal. Genau das ist ein guter Prompt.",
     retry: (b: number) => `↻ Prompt verbessern und alle ${b} ₵ holen`, claim: (r: number) => `▶ ${r > 0 ? `${r} ₵ mitnehmen` : "Jetzt starten"} und weiterspielen`,
-    note: "Kostenlos mit E-Mail anmelden – dein Fortschritt bleibt gespeichert.",
+    note: "Anmelden mit E-Mail und dem Spielcode der Woche aus dem WhatsApp-Kanal.",
   },
 };
 

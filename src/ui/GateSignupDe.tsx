@@ -10,13 +10,17 @@ const ERR: Record<string, string> = {
   taken: "Diese E-Mail ist schon registriert. Melde dich unten an.",
   wrongLogin: "E-Mail oder Passwort stimmt nicht.",
   tooMany: "Zu viele Versuche. Warte bitte 15 Minuten.",
+  badCode: "Der Spielcode stimmt nicht. Den aktuellen Code findest du im WhatsApp-Kanal von TAKT AI.",
   network: "Keine Verbindung zum Server. Versuch es gleich nochmal.",
 };
+
+const CHANNEL = "https://whatsapp.com/channel/0029VbEd03h7oQhjTIt2r81E";
 
 export function GateSignupDe({ source }: { source: string }) {
   const [mode, setMode] = useState<"register" | "login">("register");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -26,7 +30,7 @@ export function GateSignupDe({ source }: { source: string }) {
     setBusy(true);
     setErr(null);
     try {
-      const body = mode === "register" ? { email, password, lang: "de", source, consent } : { email, password };
+      const body = mode === "register" ? { email, password, lang: "de", source, consent, code } : { email, password };
       const r = await fetch(`/api/auth/${mode}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       if (r.ok) {
         window.location.href = "/";
@@ -60,6 +64,27 @@ export function GateSignupDe({ source }: { source: string }) {
         onChange={(e) => setPassword(e.target.value)}
         className={input}
       />
+      {mode === "register" && (
+        <div className="grid gap-1">
+          <input
+            type="text"
+            required
+            autoComplete="off"
+            autoCapitalize="characters"
+            placeholder="Spielcode der Woche, z. B. KI-1234"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            className={input}
+          />
+          <p className="text-xs text-muted">
+            Den Code findest du jede Woche im{" "}
+            <a href={CHANNEL} target="_blank" rel="noopener noreferrer" className="font-semibold text-ai underline">
+              WhatsApp-Kanal von TAKT AI
+            </a>
+            . Kostenlos abonnieren, Code kopieren, losspielen.
+          </p>
+        </div>
+      )}
       {mode === "register" && (
         <label className="flex items-start gap-3 text-sm leading-snug">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#8b3dff]" />

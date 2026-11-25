@@ -12,6 +12,9 @@ const POINTS = [
   { icon: "●", title: "Ein Skill, der zählt", text: "Danach schreibst du Prompts bewusst: Rolle, Kontext, Format, Grenzen. Genau dafür wird heute bezahlt." },
 ];
 
+const CHANNEL = "https://whatsapp.com/channel/0029VbEd03h7oQhjTIt2r81E";
+const STEPS = ["WhatsApp-Kanal „TAKT AI – KI einfach erklärt“ abonnieren", "Den angepinnten „Spielcode der Woche“ kopieren", "Hier mit E-Mail und Code anmelden – fertig"];
+
 export function GateDe({ source }: { source: string }) {
   return (
     <main className="menu-bg relative min-h-dvh overflow-hidden px-4 pb-16 pt-4 sm:px-8">
@@ -45,7 +48,27 @@ export function GateDe({ source }: { source: string }) {
         </section>
       </div>
 
-      <section className="mx-auto mt-12 max-w-5xl">
+      <section className="mx-auto mt-12 flex max-w-5xl flex-col items-center gap-8 lg:flex-row lg:items-start lg:gap-14">
+        <div className="w-full max-w-xl text-center lg:text-left">
+          <h2 className="text-2xl font-bold">So kommst du ins Spiel</h2>
+          <p className="mt-2 text-sm text-muted">Kostenlos. Du brauchst nur den Spielcode der Woche aus unserem WhatsApp-Kanal.</p>
+          <ol className="mx-auto mt-4 grid max-w-md gap-2 text-left lg:mx-0">
+            {STEPS.map((s, i) => (
+              <li key={s} className="flex items-center gap-3 rounded-xl border border-white/10 bg-surface/70 px-4 py-3 text-sm">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ai/20 font-bold text-ai">{i + 1}</span>
+                {s}
+              </li>
+            ))}
+          </ol>
+          <a
+            href={CHANNEL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#25d366] px-6 py-3 text-base font-bold text-[#04210f] transition hover:brightness-110"
+          >
+            💬 WhatsApp-Kanal öffnen
+          </a>
+        </div>
         <GateSignupDe source={source} />
       </section>
 
@@ -63,7 +86,7 @@ export function GateDe({ source }: { source: string }) {
 
       <footer className="mx-auto mt-10 max-w-5xl text-center text-xs text-muted">
         Ein Spiel von TAKT AI – KI einfach erklärt ·{" "}
-        <a href="https://whatsapp.com/channel/0029VbEd03h7oQhjTIt2r81E" className="underline">WhatsApp-Kanal</a> ·{" "}
+        <a href={CHANNEL} className="underline">WhatsApp-Kanal</a> ·{" "}
         <a href="/datenschutz" className="underline">Datenschutz</a>
       </footer>
     </main>
