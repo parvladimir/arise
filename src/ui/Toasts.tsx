@@ -137,12 +137,12 @@ function RewardStrip({ batch, t, onClose, pause, resume }: { batch: Batch; t: T;
   if (apps.length) parts.push({ text: `▣ ${t(apps.length > 1 ? "ui.toast.unlockMany" : "ui.toast.unlockLabel")}: ${apps.join(" · ")}`, tone: "border-ok/40 bg-ok/10 text-ok" });
   return (
     <div role="status" onMouseEnter={pause} onMouseLeave={resume} className={`toast-card pointer-events-auto relative w-full overflow-hidden ${batch.inline ? "" : "max-w-2xl"} rounded-2xl border border-ai/35 bg-surface/95 shadow-2xl shadow-ai/20 backdrop-blur`}>
-      <div className="flex items-center gap-3 px-3 py-2">
-        <MascotHead mood="happy" className="h-7 w-7" />
+      <div className="flex items-start gap-3 px-3 py-2">
+        <MascotHead mood="happy" className="mt-0.5 h-7 w-7 shrink-0" />
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.25em] text-muted">{t("ui.toast.title")}</span>
           {parts.map((p, i) => (
-            <span key={i} className={`toast-row rounded-full border px-2.5 py-0.5 text-sm font-semibold ${p.tone}`} style={{ animationDelay: `${80 + i * 90}ms` }}>{p.text}</span>
+            <span key={i} className={`toast-row border px-2.5 py-0.5 text-sm font-semibold ${p.text.length > 24 ? "rounded-xl" : "rounded-full"} ${p.tone}`} style={{ animationDelay: `${80 + i * 90}ms` }}>{p.text}</span>
           ))}
         </div>
         <button onClick={onClose} aria-label={t("ui.toast.close")} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-line/60 hover:text-ink">✕</button>

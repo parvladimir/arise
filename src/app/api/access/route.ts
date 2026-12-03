@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
   res.cookies.set(NO_AUTO_COOKIE, "", { path: "/", maxAge: 0 });
   resolveUser(req, res, player);
   // Пришёл из демо на промо-странице: заработанные там ₵ ждут в новой игре.
-  if (player.source === "demo" && !req.cookies.get(DEMO_COOKIE)) {
+  if (player.source?.startsWith("demo") && !req.cookies.get(DEMO_COOKIE)) {
     res.cookies.set(DEMO_COOKIE, String(DEMO_BONUS), { sameSite: "lax", path: "/", maxAge: 30 * 86400 });
   }
   return res;
