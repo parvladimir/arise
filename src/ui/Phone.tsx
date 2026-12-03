@@ -4,6 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import type { GameState, NpcId } from "@/core/types";
 import type { GameApi } from "./useGame";
 import { TaktLogo } from "./Mascot";
+import { content } from "@/content";
+import { levelOf } from "@/core/engine";
+import { basePay } from "@/core/economy";
+
+/** Название заказа и оплата под сообщением клиента — так же, как на доске «Заказы». */
+function OfferCard({ game, state, questId }: { game: GameApi; state: GameState; questId: string }) {
+  const q = content.quests.find((x) => x.id === questId);
+  if (!q) return null;
+  const pay = q.reward.pay ? Math.round(basePay(q.stage) * q.reward.pay.complexity * q.reward.pay.client * (levelOf(state) === "pro" ? 1.25 : 1)) : 0;
+  return (
+    <div className="mt-2 flex max-w-[85%] flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm">
+      <span className="font-semibold">📋 {game.t(q.titleKey)}</span>
+      {pay > 0 && <span className="font-mono text-gold">{game.t("ui.orders.pay", { pay })}</span>}
+    </div>
+  );
+}
 
 export const AVATAR_COLOR: Record<NpcId, string> = {
   dima: "#4f8cff",
@@ -148,6 +164,7 @@ export function Phone({
                   ))}
                 </div>
               )}
+              {m.offerQuest && state.quests[m.offerQuest]?.status === "available" && <OfferCard game={game} state={state} questId={m.offerQuest} />}
               {m.offerQuest && state.quests[m.offerQuest]?.status === "available" && (
                 <button
                   onClick={() => {
