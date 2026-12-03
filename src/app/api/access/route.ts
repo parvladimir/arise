@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   // Ссылка из Telegram-бота — русская версия, даже если браузер на другом языке (выбор игрока не трогаем).
   if (!req.cookies.get(LANG_COOKIE)) res.cookies.set(LANG_COOKIE, "ru", { sameSite: "lax", path: "/", maxAge: 400 * 86400 });
   // Пришёл из демо на промо-странице: заработанные там ₵ ждут в новой игре.
-  if (player.source === "demo" && !req.cookies.get(DEMO_COOKIE)) {
+  if (player.source?.startsWith("demo") && !req.cookies.get(DEMO_COOKIE)) {
     res.cookies.set(DEMO_COOKIE, String(DEMO_BONUS), { sameSite: "lax", path: "/", maxAge: 30 * 86400 });
   }
   return res;

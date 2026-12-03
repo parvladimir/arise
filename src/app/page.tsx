@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <Gate
       botUrl={botUrl(from || "site")}
-      demoUrl={botUrl("demo")}
+      demoUrl={botUrl(from ? `demo_${from}`.slice(0, 32) : "demo")}
       players={playersCount()}
       igUrl={process.env.IG_URL || undefined}
       bad={q.access === "bad"}
