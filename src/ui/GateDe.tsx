@@ -44,7 +44,7 @@ export function GateDe({ source }: { source: string }) {
           <p className="mt-5 hidden text-sm text-muted lg:block">Rechts dein erster Auftrag. Spiel ihn direkt hier, ohne Anmeldung →</p>
         </section>
         <section className="w-full max-w-md">
-          <GateDemo botUrl="#signup" locale="de" />
+          <GateDemo botUrl="#signup" locale="de" source={source} />
         </section>
       </div>
 

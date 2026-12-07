@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { Mascot, TaktLogo } from "./Mascot";
 import { GateDemo } from "./GateDemo";
 import { GateLogin } from "./GateLogin";
+import { TrackedLink } from "./TrackedLink";
 
 const PROMO_VIDEO = "/promo/ai-rise.mp4";
 /** Счётчик игроков показываем, когда цифра уже убеждает. */
@@ -22,7 +23,7 @@ const STEPS = ["Открой бота ТАКТ AI в Telegram", "Подпиши�
 
 const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "человек" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "человека" : "человек");
 
-export function Gate({ botUrl, demoUrl, players = 0, igUrl, bad }: { botUrl: string; demoUrl: string; players?: number; igUrl?: string; bad?: boolean }) {
+export function Gate({ botUrl, demoUrl, players = 0, igUrl, bad, source = "direct" }: { botUrl: string; demoUrl: string; players?: number; igUrl?: string; bad?: boolean; source?: string }) {
   const hasVideo = existsSync(join(process.cwd(), "public", PROMO_VIDEO));
   return (
     <main className="menu-bg relative min-h-dvh overflow-hidden px-4 pb-16 pt-4 sm:px-8">
@@ -61,7 +62,7 @@ export function Gate({ botUrl, demoUrl, players = 0, igUrl, bad }: { botUrl: str
         </section>
 
         <section className="w-full max-w-md">
-          <GateDemo botUrl={demoUrl} />
+          <GateDemo botUrl={demoUrl} source={source} />
         </section>
       </div>
 
@@ -79,12 +80,13 @@ export function Gate({ botUrl, demoUrl, players = 0, igUrl, bad }: { botUrl: str
               ))}
             </ol>
             <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row lg:items-start">
-              <a
+              <TrackedLink
                 href={botUrl}
+                source={source}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-ai px-6 py-3 text-base font-bold text-white shadow-lg shadow-ai/30 transition hover:brightness-110"
               >
                 ✈ Получить доступ в Telegram
-              </a>
+              </TrackedLink>
               {igUrl && (
                 <a
                   href={igUrl}

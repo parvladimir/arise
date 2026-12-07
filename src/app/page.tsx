@@ -4,7 +4,7 @@ import { Game } from "@/ui/Game";
 import { Gate } from "@/ui/Gate";
 import { GateDe } from "@/ui/GateDe";
 import { LocaleProvider } from "@/ui/locale";
-import { botUrl, bump, gateEnabled, hasAccess, playersCount } from "@/server/access";
+import { botUrl, bump, gateEnabled, hasAccess, isHumanUa, playersCount } from "@/server/access";
 import { LANG_COOKIE, resolveLocale } from "@/core/locale";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   if (hasAccess((name) => jar.get(name)?.value)) return game;
   const from = typeof q.from === "string" ? q.from.replace(/[^\w-]/g, "").slice(0, 32) : "";
   // Превью ссылок (Telegram, Instagram, поисковики) и служебные проверки в статистику не считаем.
-  const ua = hdr.get("user-agent") ?? "";
-  const human = ua && !/bot|crawl|spider|preview|facebookexternalhit|meta-external|whatsapp|curl|wget|python|httpx|headless|playwright|node-fetch/i.test(ua);
+  const human = isHumanUa(hdr.get("user-agent"));
   if (locale === "de") {
     if (human) bump("view_de", from || "direct");
     return (
@@ -50,6 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       demoUrl={botUrl(from ? `demo_${from}`.slice(0, 32) : "demo")}
       players={playersCount()}
       igUrl={process.env.IG_URL || undefined}
+      source={from || "direct"}
       bad={q.access === "bad"}
     />
   );

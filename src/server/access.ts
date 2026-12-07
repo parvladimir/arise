@@ -120,6 +120,24 @@ export function bump(metric: string, source: string | null | undefined, now = Da
     .run(dayOf(now), cleanSource(source), metric);
 }
 
+/** Шаги промо-страницы между показом и ботом. «_de» добавляется для немецкой версии. */
+export const PROMO_EVENTS = ["demo_start", "demo_done", "cta_demo", "cta_main"] as const;
+export type PromoEvent = (typeof PROMO_EVENTS)[number];
+export const isPromoEvent = (e: unknown): e is PromoEvent => typeof e === "string" && (PROMO_EVENTS as readonly string[]).includes(e);
+
+/** Превью ссылок (Telegram, Instagram, поисковики) и служебные проверки в статистику не считаем. */
+export const isHumanUa = (ua: string | null | undefined) =>
+  Boolean(ua) && !/bot|crawl|spider|preview|facebookexternalhit|meta-external|whatsapp|curl|wget|python|httpx|headless|playwright|node-fetch/i.test(ua ?? "");
+
+/** Промо-воронка за последние дни: показы страницы и шаги до бота (для /stats в боте). */
+export function promoFunnel(days = 7, now = Date.now()): Record<"view" | PromoEvent, number> {
+  const since = dayOf(now - (days - 1) * 86400_000);
+  const out = { view: 0, demo_start: 0, demo_done: 0, cta_demo: 0, cta_main: 0 };
+  const rows = accessDb().prepare("SELECT metric, SUM(n) AS n FROM funnel_daily WHERE day >= ? GROUP BY metric").all(since) as { metric: string; n: number }[];
+  for (const r of rows) if (r.metric in out) out[r.metric as keyof typeof out] = Number(r.n);
+  return out;
+}
+
 /** Человек написал боту: запоминаем, был ли он уже подписан, и момент подписки. */
 export function trackLead(tgId: number, source: string | null, subscribed: boolean, now = Date.now()) {
   const d = accessDb();

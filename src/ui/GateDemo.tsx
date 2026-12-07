@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DEMO_BONUS, DEMO_COOKIE, demoClient, demoComplete, demoPrompt, demoResult, demoRows, type DemoLocale, type DemoPicks, type DemoSlot } from "@/core/demo";
 import { MascotHead } from "./Mascot";
+import { trackPromo } from "./track";
 
 type Phase = "pick" | "typing" | "done";
 
@@ -47,7 +48,7 @@ const L = {
   },
 };
 
-export function GateDemo({ botUrl, locale = "ru" }: { botUrl: string; locale?: DemoLocale }) {
+export function GateDemo({ botUrl, locale = "ru", source = "direct" }: { botUrl: string; locale?: DemoLocale; source?: string }) {
   const tx = L[locale];
   const DEMO_CLIENT = demoClient(locale);
   const DEMO_ROWS = demoRows(locale);
@@ -59,8 +60,10 @@ export function GateDemo({ botUrl, locale = "ru" }: { botUrl: string; locale?: D
   const ready = demoComplete(picks);
   const resultRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (phase === "done") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [phase]);
+    if (phase !== "done") return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    trackPromo("demo_done", source, locale);
+  }, [phase, source, locale]);
 
   const send = () => {
     setPhase("typing");
@@ -72,13 +75,18 @@ export function GateDemo({ botUrl, locale = "ru" }: { botUrl: string; locale?: D
     setPhase("pick");
   };
   const claim = () => {
+    trackPromo("cta_demo", source, locale);
     try {
       document.cookie = `${DEMO_COOKIE}=${result.reward}; path=/; max-age=${30 * 86400}; samesite=lax`;
     } catch {
       // без куки ₵ всё равно придут: бот отметит, что игрок пришёл из демо
     }
   };
-  const choose = (slot: DemoSlot, id: string) => phase === "pick" && setPicks((p) => ({ ...p, [slot]: id }));
+  const choose = (slot: DemoSlot, id: string) => {
+    if (phase !== "pick") return;
+    trackPromo("demo_start", source, locale);
+    setPicks((p) => ({ ...p, [slot]: id }));
+  };
 
   return (
     <div id="demo" className="mx-auto w-full max-w-md rounded-3xl border border-ai/40 bg-surface/90 p-4 text-left shadow-2xl shadow-ai/20 sm:p-5">
