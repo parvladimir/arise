@@ -6,7 +6,7 @@
 import { getDb } from "./db";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { accessDb, issueKey, trackLead, type Player, type TgUser } from "./access";
+import { accessDb, issueKey, promoFunnel, trackLead, type Player, type TgUser } from "./access";
 
 const TOKEN = process.env.GAME_BOT_TOKEN ?? "";
 const CHANNEL = process.env.GAME_CHANNEL ?? "@takt_news_ai";
@@ -108,6 +108,7 @@ async function stats(chatId: number) {
   const d = accessDb();
   const n = (sql: string, ...p: number[]) => (d.prepare(sql).get(...p) as { n: number }).n;
   const now = Date.now();
+  const promo = promoFunnel(7, now);
   const bySource = d.prepare("SELECT COALESCE(source, '—') AS s, COUNT(*) AS n FROM tg_players GROUP BY s ORDER BY n DESC LIMIT 10").all() as { s: string; n: number }[];
   await send(
     chatId,
@@ -120,6 +121,8 @@ async function stats(chatId: number) {
       `Новых за неделю: ${n("SELECT COUNT(*) AS n FROM tg_players WHERE created_at > ?", now - 7 * DAY)}`,
       "",
       "Откуда пришли: " + (bySource.map((r) => `${r.s} ${r.n}`).join(", ") || "—"),
+      "",
+      `<b>Промо-страница за 7 дней</b>\nПросмотры: ${promo.view}\nНачали демо: ${promo.demo_start}\nЗакончили демо: ${promo.demo_done}\nНажали «Забрать ₵» в демо: ${promo.cta_demo}\nНажали «Получить доступ в Telegram»: ${promo.cta_main}`,
       "",
       "/export — выгрузка базы в CSV",
     ].join("\n"),

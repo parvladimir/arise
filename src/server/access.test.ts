@@ -66,4 +66,20 @@ describe("воронка для станции", () => {
     expect(ig).toMatchObject({ views: 2, leads: 2, newSubs: 1 });
     expect(s.days.at(-1)).toMatchObject({ views: 3, leads: 3, newSubs: 1 });
   });
+
+  it("промо-воронка считает шаги от показа до кнопки бота за 7 дней", async () => {
+    const { bump, promoFunnel, isPromoEvent, isHumanUa } = await import("./access");
+    const now = Date.UTC(2026, 11, 8, 18);
+    bump("view", "reel_a", now); bump("view", "reel_a", now);
+    bump("demo_start", "reel_a", now); bump("demo_done", "reel_a", now); bump("cta_demo", "reel_a", now);
+    bump("cta_main", "direct", now);
+    bump("demo_start", "old", now - 10 * 86400_000); // за пределами недели
+    bump("demo_start_de", "direct", now);           // немецкая версия считается отдельно
+    expect(promoFunnel(7, now)).toEqual({ view: 2, demo_start: 1, demo_done: 1, cta_demo: 1, cta_main: 1 });
+    expect(isPromoEvent("demo_start")).toBe(true);
+    expect(isPromoEvent("view")).toBe(false);
+    expect(isHumanUa("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBe(true);
+    expect(isHumanUa("TelegramBot (like TwitterBot)")).toBe(false);
+    expect(isHumanUa("")).toBe(false);
+  });
 });
