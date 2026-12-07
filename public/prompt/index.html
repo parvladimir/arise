@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТАКТ · Генератор промтов</title>
+<meta name="description" content="Бесплатный генератор мастер-промтов для ChatGPT, Claude, Grok и Midjourney. Выбери задачу, нишу и ключевые слова: структуру промта соберёт ТАКТ.">
+<meta property="og:title" content="ТАКТ · Генератор промтов">
+<meta property="og:description" content="Мастер-промт для любого ИИ за 10 секунд: задача, ниша, ключевые слова.">
+<link rel="icon" href="/prompt/favicon.png">
+<link rel="stylesheet" href="/prompt/style.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/prompt/emblem.png" alt=""><span>ТАКТ</span><em>генератор промтов</em></a>
+  <nav class="top-links">
+    <a href="https://t.me/takt_news_ai" target="_blank" rel="noopener">Канал</a>
+    <button class="ghost" id="btn-blocks-mobile" type="button">Блоки</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <!-- Левая колонка: что нужно -->
+  <section class="panel form" aria-label="Параметры промта">
+    <h2><i>1</i>Что нужно сделать</h2>
+    <div class="types" id="task-types" role="radiogroup"></div>
+
+    <div class="field">
+      <span>Что именно</span>
+      <div class="opts cards" id="subtask" role="radiogroup"></div>
+    </div>
+
+    <div class="field" id="target-wrap">
+      <span id="target-label">Для какого ИИ</span>
+      <div class="opts pills" id="target" role="radiogroup"></div>
+    </div>
+
+    <h2><i>2</i>Ниша и тема</h2>
+    <label class="field">
+      <span>Ниша</span>
+      <input id="niche" placeholder="например: кофейня, фитнес, ИИ-сервисы" maxlength="80" autocomplete="off">
+      <div class="sugg" id="niche-sugg"></div>
+    </label>
+    <label class="field">
+      <span>Тема или задача своими словами</span>
+      <textarea id="topic" rows="3" maxlength="600" placeholder="например: запуск нового сезонного напитка с корицей"></textarea>
+    </label>
+    <label class="field">
+      <span>Ключевые слова <small>через запятую или Enter</small></span>
+      <div class="tags" id="kw-box"><input id="kw-input" placeholder="корица, осень, уют" maxlength="60"></div>
+    </label>
+
+    <details class="more">
+      <summary>Тонкая настройка <span class="muted small">тон, объём, аудитория</span></summary>
+      <label class="field"><span>Для кого (аудитория)</span>
+        <input id="audience" maxlength="120" placeholder="например: девушки 20–35, работают в офисе"></label>
+      <div class="field"><span>Тон</span><div class="opts pills" id="tone" role="radiogroup"></div></div>
+      <div class="field"><span>Объём ответа</span><div class="opts seg" id="length" role="radiogroup"></div></div>
+      <label class="switch"><input type="checkbox" id="opt-ask" checked><b></b>Сначала пусть задаст уточняющие вопросы</label>
+      <label class="switch"><input type="checkbox" id="opt-variants"><b></b>Дать 3 варианта на выбор</label>
+      <label class="switch"><input type="checkbox" id="opt-check" checked><b></b>Самопроверка перед ответом</label>
+    </details>
+
+    <div class="mode" role="radiogroup" aria-label="Уровень">
+      <button type="button" data-mode="base" class="on">Базовый</button>
+      <button type="button" data-mode="pro">ПРО <span class="lock" id="pro-lock">🔒</span></button>
+    </div>
+
+    <button class="cta" id="btn-gen" type="button">Собрать мастер-промт</button>
+  </section>
+
+  <!-- Центр: чат с результатом -->
+  <section class="panel chat" aria-label="Результат" aria-live="polite">
+    <div class="feed" id="feed">
+      <div class="msg bot intro">
+        <img src="/prompt/emblem.png" alt="" class="ava">
+        <div class="bubble">
+          <p><b>Привет! Я собираю мастер-промты для нейросетей.</b></p>
+          <p>Выбери слева задачу, нишу и ключевые слова, и я соберу промт по схеме, которой пользуются профи: роль, контекст, задача, требования, формат и самопроверка.</p>
+          <p>Справа лежат готовые блоки. Нажми на любой, и он встанет в промт.</p>
+          <p class="muted">Промт собирается прямо в браузере по шаблонам ТАКТ. Мы ничего не отправляем в нейросети и не сохраняем твои тексты.</p>
+        </div>
+      </div>
+    </div>
+    <div class="scenarios" id="scenarios-wrap">
+      <div class="sc-head"><b>Готовые сценарии ПРО</b> <span class="muted" id="sc-note">открываются после подписки на канал</span></div>
+      <div class="sc-list" id="scenarios"></div>
+    </div>
+  </section>
+
+  <!-- Правая колонка: блоки -->
+  <aside class="panel blocks" id="blocks" aria-label="Блоки для промта">
+    <div class="blocks-head">
+      <h2>Блоки</h2>
+      <button class="ghost close" id="btn-blocks-close" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <p class="muted small">Это готовые фразы, а не встроенные команды нейросетей. Они работают в любом чат-ИИ: вставь в промт или отправь следующим сообщением.</p>
+    <input class="search" id="block-search" placeholder="Поиск блока…">
+    <div id="block-groups"></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="promo">
+    <div>
+      <b>Хочешь собрать свой сайт с помощью ИИ?</b>
+      <span>Пошаговый курс от автора ТАКТ: от идеи до работающего сайта.</span>
+    </div>
+    <a class="btn2" href="https://sidewerk-kappa.vercel.app/sprint" target="_blank" rel="noopener" data-ev="course">Смотреть курс</a>
+  </div>
+  <p class="muted small">ТАКТ AI · новости ИИ и заработок на ИИ · <a href="https://t.me/takt_news_ai" target="_blank" rel="noopener">@takt_news_ai</a></p>
+</footer>
+
+<div class="modal" id="gate" hidden>
+  <div class="modal-card">
+    <button class="ghost close" id="gate-close" type="button" aria-label="Закрыть">✕</button>
+    <img src="/prompt/emblem.png" alt="" class="gate-ico">
+    <h3>ПРО открывается бесплатно</h3>
+    <p>Подпишись на канал ТАКТ и получи личную ссылку у бота. В ПРО режиме промт получает план работы, критику и улучшенную версию, а ещё открываются готовые сценарии: контент-план, лендинг, воронка, рилсы и другие.</p>
+    <ol>
+      <li>Подпишись на <a href="https://t.me/takt_news_ai" target="_blank" rel="noopener">@takt_news_ai</a></li>
+      <li>Открой бота и нажми «Старт», он пришлёт ссылку</li>
+    </ol>
+    <a class="cta" id="gate-bot" href="https://t.me/takt_ai_game_bot?start=prompts" target="_blank" rel="noopener" data-ev="gate_bot">Получить доступ в Telegram</a>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/prompt/data.js?v=2"></script>
+<script src="/prompt/app.js?v=2"></script>
+</body>
+</html>
